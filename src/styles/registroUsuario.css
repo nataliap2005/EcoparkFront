@@ -1,0 +1,260 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=Playfair+Display:wght@600&display=swap');
+
+* { box-sizing: border-box; }
+
+html, body {
+  height: 100%;
+  overflow: hidden;
+}
+
+body {
+  margin: 0;
+  background: #f7f9f4;
+  font-family: 'DM Sans', sans-serif;
+}
+
+.rp-root {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* Header */
+.rp-header {
+  padding: 18px 32px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+.rp-logo-mark {
+  width: 36px; height: 36px;
+  background: #2e7d32;
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+}
+.rp-logo-text {
+  font-family: 'Playfair Display', serif;
+  font-size: 22px; font-weight: 600;
+  color: #1b4d1e; letter-spacing: -0.3px;
+}
+
+/* Layout split */
+.rp-body {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* Panel izquierdo */
+.rp-left {
+  background-image: url('/src/assets/parking_bg.jpg');
+  background-size: cover;
+  background-position: center;
+  display: flex; flex-direction: column; justify-content: flex-end;
+  padding: 48px;
+  position: relative; overflow: hidden;
+  border-radius: 0 24px 24px 0;
+}
+
+.rp-left-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    rgba(27, 94, 32, 0.45) 0%,
+    rgba(27, 94, 32, 0.75) 60%,
+    rgba(27, 94, 32, 0.92) 100%
+  );
+  border-radius: inherit;
+  z-index: 0;
+}
+
+.rp-left > *:not(.rp-left-overlay) {
+  position: relative;
+  z-index: 1;
+}
+
+.rp-left-circles {
+  position: absolute; top: -60px; right: -60px;
+  width: 280px; height: 280px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255,255,255,0.12);
+  z-index: 1;
+}
+.rp-left-circles::after {
+  content: '';
+  position: absolute; top: 40px; left: 40px; right: -100px; bottom: -100px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255,255,255,0.08);
+}
+
+.rp-left-tag {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: rgba(255,255,255,0.12);
+  border: 1px solid rgba(255,255,255,0.2);
+  border-radius: 100px; padding: 6px 14px;
+  font-size: 12px; color: rgba(255,255,255,0.85);
+  letter-spacing: 0.5px; margin-bottom: 20px; width: fit-content;
+}
+
+.rp-left h2 {
+  font-family: 'Playfair Display', serif;
+  font-size: 30px; font-weight: 600;
+  color: white; margin: 0 0 12px; line-height: 1.2;
+}
+.rp-left p {
+  font-size: 14px; color: rgba(255,255,255,0.75);
+  line-height: 1.6; margin: 0; max-width: 260px;
+}
+
+/* Beneficios */
+.rp-benefits {
+  display: flex; flex-direction: column; gap: 12px;
+  margin-top: 28px;
+}
+.rp-benefit-item {
+  display: flex; align-items: center; gap: 10px;
+  font-size: 13px; color: rgba(255,255,255,0.85);
+}
+.rp-benefit-icon {
+  width: 22px; height: 22px; flex-shrink: 0;
+  background: rgba(255,255,255,0.15);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+}
+
+/* Stats */
+.rp-stats {
+  display: flex; gap: 24px;
+  margin-top: 28px; padding-top: 24px;
+  border-top: 1px solid rgba(255,255,255,0.15);
+}
+.rp-stat-num { font-size: 20px; font-weight: 600; color: white; }
+.rp-stat-lbl { font-size: 11px; color: rgba(255,255,255,0.55); letter-spacing: 0.3px; }
+
+/* Panel derecho */
+.rp-right {
+  display: flex; flex-direction: column; justify-content: center;
+  padding: 32px 52px;
+  overflow-y: auto;
+}
+
+.rp-eyebrow {
+  font-size: 11px; letter-spacing: 1.5px; color: #4caf50;
+  font-weight: 500; text-transform: uppercase; margin-bottom: 8px;
+}
+.rp-right h1 {
+  font-family: 'Playfair Display', serif;
+  font-size: 28px; font-weight: 600; color: #1b3a1e;
+  margin: 0 0 6px;
+}
+.rp-sub { font-size: 14px; color: #7a8f7b; margin: 0 0 24px; }
+
+/* Campos */
+.rp-field { margin-bottom: 14px; flex: 1; }
+.rp-label {
+  display: block; font-size: 12px; font-weight: 500;
+  color: #3a5c3c; margin-bottom: 6px; letter-spacing: 0.2px;
+}
+.rp-input-wrap { position: relative; }
+.rp-input-icon {
+  position: absolute; left: 14px; top: 50%;
+  transform: translateY(-50%);
+}
+.rp-input {
+  width: 100%; padding: 11px 16px 11px 42px;
+  border: 1.5px solid #d6e8d7; border-radius: 12px;
+  font-family: 'DM Sans', sans-serif; font-size: 14px; color: #1b3a1e;
+  background: white; outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.rp-input:focus {
+  border-color: #2e7d32;
+  box-shadow: 0 0 0 3px rgba(46,125,50,0.08);
+}
+.rp-input::placeholder { color: #b8ccb9; }
+.rp-input-password { padding-right: 44px; }
+
+/* Fila de dos campos */
+.rp-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+.rp-row .rp-field { margin-bottom: 0; }
+
+/* Botón ojo */
+.rp-eye-btn {
+  position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+  background: none; border: none; cursor: pointer; padding: 4px;
+  display: flex; align-items: center; justify-content: center;
+  transition: color 0.2s;
+}
+.rp-eye-btn:hover svg { stroke: #2e7d32; }
+
+/* Checkbox */
+.rp-checkbox-wrap { margin-bottom: 20px; margin-top: 2px; }
+.rp-checkbox-label {
+  display: flex; align-items: center; gap: 10px;
+  cursor: pointer;
+}
+.rp-checkbox-input { display: none; }
+.rp-checkbox-custom {
+  width: 18px; height: 18px; flex-shrink: 0;
+  border: 1.5px solid #d6e8d7; border-radius: 5px;
+  background: white;
+  display: flex; align-items: center; justify-content: center;
+  transition: background 0.2s, border-color 0.2s;
+}
+.rp-checkbox-input:checked + .rp-checkbox-custom {
+  background: #2e7d32;
+  border-color: #2e7d32;
+}
+.rp-checkbox-text { font-size: 13px; color: #3a5c3c; }
+
+/* Botón submit */
+.rp-btn {
+  width: 100%; padding: 13px;
+  background: #2e7d32; color: white; border: none; border-radius: 12px;
+  font-family: 'DM Sans', sans-serif; font-size: 15px; font-weight: 500;
+  cursor: pointer; transition: background 0.2s, transform 0.1s;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+}
+.rp-btn:hover { background: #1b5e20; }
+.rp-btn:active { transform: scale(0.99); }
+
+/* Link login */
+.rp-login {
+  text-align: center; font-size: 13px; color: #7a8f7b;
+  margin-top: 18px; margin-bottom: 0;
+}
+.rp-login a { color: #2e7d32; font-weight: 500; text-decoration: none; }
+.rp-login a:hover { text-decoration: underline; }
+
+/* Responsive */
+@media (max-width: 768px) {
+  .rp-body { grid-template-columns: 1fr; }
+  .rp-left { display: none; }
+  .rp-right { padding: 32px 24px; }
+  .rp-row { grid-template-columns: 1fr; }
+}
+
+.rp-success {
+  margin-top: 12px;
+  color: #2e7d32;
+  font-size: 13px;
+  text-align: center;
+  font-weight: 500;
+}
+
+.rp-error {
+  margin-top: 12px;
+  color: #d32f2f;
+  font-size: 13px;
+  text-align: center;
+  font-weight: 500;
+}

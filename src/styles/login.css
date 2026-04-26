@@ -1,0 +1,191 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=Playfair+Display:wght@600&display=swap');
+
+* { box-sizing: border-box; }
+/* login.css — agrega al inicio, después del @import */
+
+html, body {
+  height: 100%;
+  overflow: hidden;
+}
+
+.lp-root {
+  height: 100vh;
+  overflow: hidden;
+  
+}
+
+.lp-body {
+  height: calc(100vh - 72px); /* descuenta la altura del header */
+  overflow: hidden;
+}
+body {
+  margin: 0;
+  background: #f7f9f4;
+  font-family: 'DM Sans', sans-serif;
+}
+
+.lp-root {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Header */
+.lp-header {
+  padding: 18px 32px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.lp-logo-mark {
+  width: 36px; height: 36px;
+  background: #2e7d32;
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+}
+.lp-logo-text {
+  font-family: 'Playfair Display', serif;
+  font-size: 22px; font-weight: 600;
+  color: #1b4d1e; letter-spacing: -0.3px;
+}
+
+/* Layout split */
+.lp-body {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  min-height: 560px;
+}
+
+/* Panel izquierdo — imagen de fondo */
+.lp-left {
+  background-image: url('/src/assets/parking_bg.jpg');
+  background-size: cover;
+  background-position: center;
+  display: flex; flex-direction: column; justify-content: flex-end;
+  padding: 48px;
+  position: relative; overflow: hidden;
+  border-radius: 0 24px 24px 0;
+}
+
+/* Overlay oscuro verde para mantener legibilidad del texto */
+.lp-left-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    rgba(27, 94, 32, 0.45) 0%,
+    rgba(27, 94, 32, 0.75) 60%,
+    rgba(27, 94, 32, 0.92) 100%
+  );
+  border-radius: inherit;
+  z-index: 0;
+}
+
+/* Todos los hijos directos encima del overlay */
+.lp-left > *:not(.lp-left-overlay) {
+  position: relative;
+  z-index: 1;
+}
+
+.lp-left-circles {
+  position: absolute; top: -60px; right: -60px;
+  width: 280px; height: 280px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255,255,255,0.12);
+  z-index: 1;
+}
+.lp-left-circles::after {
+  content: '';
+  position: absolute; top: 40px; left: 40px; right: -100px; bottom: -100px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255,255,255,0.08);
+}
+.lp-left-tag {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: rgba(255,255,255,0.12);
+  border: 1px solid rgba(255,255,255,0.2);
+  border-radius: 100px; padding: 6px 14px;
+  font-size: 12px; color: rgba(255,255,255,0.85);
+  letter-spacing: 0.5px; margin-bottom: 20px; width: fit-content;
+}
+.lp-left h2 {
+  font-family: 'Playfair Display', serif;
+  font-size: 32px; font-weight: 600;
+  color: white; margin: 0 0 12px; line-height: 1.2;
+}
+.lp-left p { font-size: 14px; color: rgba(255,255,255,0.75); line-height: 1.6; margin: 0; max-width: 260px; }
+.lp-stats { display: flex; gap: 24px; margin-top: 32px; padding-top: 24px; border-top: 1px solid rgba(255,255,255,0.15); }
+.lp-stat-num { font-size: 20px; font-weight: 600; color: white; }
+.lp-stat-lbl { font-size: 11px; color: rgba(255,255,255,0.55); letter-spacing: 0.3px; }
+
+/* Panel derecho */
+.lp-right { display: flex; flex-direction: column; justify-content: center; padding: 48px 52px; }
+.lp-eyebrow { font-size: 11px; letter-spacing: 1.5px; color: #4caf50; font-weight: 500; text-transform: uppercase; margin-bottom: 8px; }
+.lp-right h1 { font-family: 'Playfair Display', serif; font-size: 28px; font-weight: 600; color: #1b3a1e; margin: 0 0 6px; }
+.lp-sub { font-size: 14px; color: #7a8f7b; margin: 0 0 32px; }
+
+/* Campos */
+.lp-field { margin-bottom: 16px; }
+.lp-label { display: block; font-size: 12px; font-weight: 500; color: #3a5c3c; margin-bottom: 6px; letter-spacing: 0.2px; }
+.lp-input-wrap { position: relative; }
+.lp-input-icon { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: #9eb89f; }
+.lp-input {
+  width: 100%; padding: 12px 16px 12px 42px;
+  border: 1.5px solid #d6e8d7; border-radius: 12px;
+  font-family: 'DM Sans', sans-serif; font-size: 14px; color: #1b3a1e;
+  background: white; outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.lp-input:focus { border-color: #2e7d32; box-shadow: 0 0 0 3px rgba(46,125,50,0.08); }
+.lp-input::placeholder { color: #b8ccb9; }
+.lp-input-password { padding-right: 44px; }
+
+/* Botón ojo — SVG profesional */
+.lp-eye-btn {
+  position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+  background: none; border: none; cursor: pointer; padding: 4px;
+  display: flex; align-items: center; justify-content: center;
+  color: #9eb89f;
+  transition: color 0.2s;
+}
+.lp-eye-btn:hover { color: #2e7d32; }
+.lp-eye-btn svg { display: block; }
+
+.lp-forgot { text-align: right; margin: 6px 0 24px; }
+.lp-forgot a { font-size: 12px; color: #2e7d32; text-decoration: none; font-weight: 500; }
+
+.lp-btn {
+  width: 100%; padding: 14px;
+  background: #2e7d32; color: white; border: none; border-radius: 12px;
+  font-family: 'DM Sans', sans-serif; font-size: 15px; font-weight: 500;
+  cursor: pointer; transition: background 0.2s, transform 0.1s;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+}
+.lp-btn:hover { background: #1b5e20; }
+.lp-btn:active { transform: scale(0.99); }
+
+.lp-divider { display: flex; align-items: center; gap: 12px; margin: 22px 0; }
+.lp-divider-line { flex: 1; height: 1px; background: #e2ebe2; }
+.lp-divider span { font-size: 12px; color: #a8bfa9; }
+
+.lp-register { text-align: center; font-size: 13px; color: #7a8f7b; }
+.lp-register a { color: #2e7d32; font-weight: 500; text-decoration: none; }
+.lp-register a:hover { text-decoration: underline; }
+
+/* Responsive */
+@media (max-width: 768px) {
+  .lp-body { grid-template-columns: 1fr; }
+  .lp-left { display: none; }
+  .lp-right { padding: 32px 24px; }
+}
+.lp-error {
+  color: #e53935;
+  font-size: 12px;
+  margin-top: 6px;
+  font-weight: 500;
+}
+
+.lp-input-error {
+  border-color: #e53935 !important;
+}
