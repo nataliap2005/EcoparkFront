@@ -189,3 +189,41 @@ body {
 .lp-input-error {
   border-color: #e53935 !important;
 }
+
+/* ── Recuperar contraseña ── */
+.lp-forgot-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  color: #2e7d32;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  transition: color 0.15s;
+}
+.lp-forgot-btn:hover { color: #1b5e20; }
+
+.lp-aviso-contrasena {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 12px 14px;
+  background: #e8f5e9;
+  border: 1.5px solid #c8e6c9;
+  border-radius: 10px;
+  font-size: 13px;
+  color: #2e7d32;
+  line-height: 1.5;
+  margin-top: 4px;
+  animation: fadeIn 0.2s ease;
+}
+.lp-aviso-contrasena svg { flex-shrink: 0; margin-top: 1px; }
+.lp-aviso-link {
+  color: #1b5e20;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+@keyframes fadeIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }

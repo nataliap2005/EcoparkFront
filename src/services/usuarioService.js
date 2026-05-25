@@ -32,5 +32,16 @@ export const eliminarUsuario = async (id) => {
   const response = await fetch(`${API_URL}/${id}`, {
     method: "DELETE",
   });
-  return response.json();
+
+  if (!response.ok) {
+    throw new Error(`Error al eliminar: ${response.status}`);
+  }
+
+  const text = await response.text();
+  if (!text) return null; // 204 No Content o body vacío → éxito igual
+  try {
+    return JSON.parse(text);
+  } catch {
+    return text; // devuelve el texto plano si no es JSON válido
+  }
 };

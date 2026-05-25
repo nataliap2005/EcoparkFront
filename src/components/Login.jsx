@@ -9,6 +9,7 @@ function Login() {
   const [contrasena, setContrasena] = useState("");
   const [mostrarContrasena, setMostrarContrasena] = useState(false);
   const [error, setError] = useState("");
+  const [mostrarAviso, setMostrarAviso] = useState(false);
   const navigate = useNavigate();
 
   const handleLogin = async (e) => {
@@ -158,8 +159,28 @@ function Login() {
             </div>
 
             <div className="lp-forgot">
-              <a href="#">¿Olvidaste tu contraseña?</a>
+              <button
+                type="button"
+                className="lp-forgot-btn"
+                onClick={() => setMostrarAviso(!mostrarAviso)}
+              >
+                ¿Olvidaste tu contraseña?
+              </button>
             </div>
+            {mostrarAviso && (
+              <div className="lp-aviso-contrasena">
+                <svg width="15" height="15" viewBox="0 0 15 15" fill="none">
+                  <circle cx="7.5" cy="7.5" r="6.5" stroke="#2e7d32" strokeWidth="1.2"/>
+                  <path d="M7.5 7v4M7.5 5v.5" stroke="#2e7d32" strokeWidth="1.4" strokeLinecap="round"/>
+                </svg>
+                <span>
+                  Para recuperar tu contraseña comunícate con el administrador al correo{" "}
+                  <a href="mailto:admin@ecopark.com" className="lp-aviso-link">
+                    admin@ecopark.com
+                  </a>
+                </span>
+              </div>
+            )}
 
             <button className="lp-btn" type="submit">
               Entrar

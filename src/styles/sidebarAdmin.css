@@ -1,0 +1,110 @@
+/* ── SidebarAdmin ─────────────────────────────────────────────────────────── */
+.sb-sidebar {
+  width: 220px;
+  flex-shrink: 0;
+  background: #1b5e20;
+  display: flex;
+  flex-direction: column;
+  padding: 24px 0;
+  height: 100vh;
+}
+
+/* Logo */
+.sb-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 20px 24px;
+  border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+.sb-logo-mark {
+  width: 34px; height: 34px;
+  background: rgba(255,255,255,0.15);
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.sb-logo-text {
+  font-family: 'Playfair Display', serif;
+  font-size: 20px; font-weight: 600;
+  color: white; letter-spacing: -0.3px;
+}
+
+/* Nav */
+.sb-nav {
+  flex: 1;
+  padding: 20px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  overflow-y: auto;
+}
+.sb-nav-label {
+  font-size: 10px;
+  letter-spacing: 1.2px;
+  color: rgba(255,255,255,0.4);
+  text-transform: uppercase;
+  padding: 0 8px;
+  margin-bottom: 8px;
+}
+.sb-nav-item {
+  display: flex;
+  align-items: center;
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 13px; font-weight: 500;
+  color: rgba(255,255,255,0.65);
+  text-decoration: none;
+  transition: background 0.15s, color 0.15s;
+  font-family: 'DM Sans', sans-serif;
+}
+.sb-nav-item:hover {
+  background: rgba(255,255,255,0.08);
+  color: white;
+}
+.sb-nav-active {
+  background: rgba(255,255,255,0.15) !important;
+  color: white !important;
+}
+.sb-nav-logout {
+  margin-top: auto;
+  color: rgba(255,255,255,0.45);
+}
+.sb-nav-logout:hover {
+  background: rgba(229,57,53,0.15) !important;
+  color: #ef9a9a !important;
+}
+
+/* Footer */
+.sb-footer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 20px;
+  border-top: 1px solid rgba(255,255,255,0.1);
+  flex-shrink: 0;
+}
+.sb-avatar {
+  width: 34px; height: 34px;
+  background: rgba(255,255,255,0.2);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px; font-weight: 700; color: white;
+  flex-shrink: 0;
+  text-transform: uppercase;
+}
+.sb-user-info { min-width: 0; }
+.sb-user-name {
+  font-size: 12px; font-weight: 600; color: white;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.sb-user-role {
+  font-size: 10px;
+  color: rgba(255,255,255,0.5);
+  margin-top: 1px;
+}
+
+/* Responsive */
+@media (max-width: 640px) {
+  .sb-sidebar { display: none; }
+}
