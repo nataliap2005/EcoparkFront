@@ -1,0 +1,80 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Playfair+Display:wght@600&display=swap');
+
+.ad-root {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f7f9f4;
+  font-family: 'DM Sans', sans-serif;
+  padding: 24px;
+}
+
+.ad-card {
+  max-width: 420px;
+  width: 100%;
+  background: white;
+  border: 1.5px solid #e6efe6;
+  border-radius: 20px;
+  padding: 44px 40px;
+  text-align: center;
+  box-shadow: 0 16px 40px rgba(27, 58, 30, 0.08);
+}
+
+.ad-icon-wrap {
+  width: 72px;
+  height: 72px;
+  margin: 0 auto 20px;
+  background: #fdecea;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ad-card h1 {
+  font-family: 'Playfair Display', serif;
+  font-size: 22px;
+  font-weight: 600;
+  color: #1b3a1e;
+  margin: 0 0 12px;
+}
+
+.ad-card p {
+  font-size: 14px;
+  color: #7a8f7b;
+  line-height: 1.6;
+  margin: 0 0 28px;
+}
+
+.ad-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ad-btn-primary,
+.ad-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 20px;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+  transition: background 0.2s, color 0.2s, border-color 0.2s;
+}
+
+.ad-btn-primary {
+  background: #2e7d32;
+  color: white;
+}
+.ad-btn-primary:hover { background: #1b5e20; }
+
+.ad-btn-secondary {
+  background: white;
+  color: #3a5c3c;
+  border: 1.5px solid #d6e8d7;
+}
+.ad-btn-secondary:hover { border-color: #2e7d32; color: #1b5e20; }

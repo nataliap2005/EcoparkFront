@@ -8,6 +8,8 @@ import {
 import { useNavigate } from "react-router-dom";
 import SidebarAdmin from "./SidebarAdmin";
 import "../../styles/parqueaderoAdmin.css";
+import { obtenerIdsParqueaderosAsignados } from "../../routes/sesion.js";
+import { useToast } from "../../context/ToastContext";
 
 const TIPOS = ["mixto", "carros", "motos"];
 
@@ -27,7 +29,21 @@ const EMPTY_FORM = {
   tipo: "mixto",
 };
 
+function obtenerUsuarioSesion() {
+  try {
+    return JSON.parse(localStorage.getItem("usuario") || "{}");
+  } catch {
+    return {};
+  }
+}
+
 function ParqueaderoAdmin() {
+  const toast = useToast();
+  const usuarioSesion = obtenerUsuarioSesion();
+  const idRolSesion = Number(usuarioSesion?.rol?.idRol ?? usuarioSesion?.rol ?? 0);
+  const esColaborador = idRolSesion === 3;
+  const idsParqueaderosAsignados = obtenerIdsParqueaderosAsignados(usuarioSesion);
+
   const [parqueaderos, setParqueaderos] = useState([]);
   const [cargando, setCargando] = useState(true);
   const [busqueda, setBusqueda] = useState("");
@@ -118,7 +134,11 @@ function ParqueaderoAdmin() {
     try {
       setCargando(true);
       const data = await listarParqueaderos();
-      setParqueaderos(data);
+      // Un colaborador solo debe ver/gestionar los parqueaderos que le asignaron
+      const dataVisible = esColaborador
+        ? data.filter((p) => idsParqueaderosAsignados.includes(p.idParqueadero))
+        : data;
+      setParqueaderos(dataVisible);
     } catch (e) {
       console.error(e);
     } finally {
@@ -177,7 +197,7 @@ function ParqueaderoAdmin() {
       cerrarModal();
       await cargar();
     } catch (e) {
-      alert("Error al guardar parqueadero");
+      toast.error("Error al guardar parqueadero");
       console.error(e);
     } finally {
       setGuardando(false);
@@ -190,7 +210,7 @@ function ParqueaderoAdmin() {
       setConfirmEliminar(null);
       await cargar();
     } catch (e) {
-      alert("Error al eliminar: " + e.message);
+      toast.error("Error al eliminar: " + e.message);
       console.error(e);
     }
   };
@@ -206,11 +226,19 @@ function ParqueaderoAdmin() {
         <div className="pk-topbar">
           <div>
             <h1 className="pk-page-title">Gestión de Parqueaderos</h1>
-            <p className="pk-page-sub">Administra ubicaciones, capacidades y tipos de parqueadero</p>
+            <p className="pk-page-sub">
+              {esColaborador
+                ? idsParqueaderosAsignados.length > 1
+                  ? "Datos de los parqueaderos que tienes asignados"
+                  : "Datos del parqueadero que tienes asignado"
+                : "Administra ubicaciones, capacidades y tipos de parqueadero"}
+            </p>
           </div>
           <div className="pk-topbar-actions">
             <button className="pk-refresh-btn" onClick={cargar}>Actualizar</button>
-            <button className="pk-create-btn" onClick={abrirCrear}>+ Nuevo parqueadero</button>
+            {!esColaborador && (
+              <button className="pk-create-btn" onClick={abrirCrear}>+ Nuevo parqueadero</button>
+            )}
           </div>
         </div>
 
@@ -328,7 +356,9 @@ function ParqueaderoAdmin() {
                           <td>
                             <div className="pk-actions">
                               <button className="pk-action-btn pk-edit-btn" onClick={() => abrirEditar(p)}>Editar</button>
-                              <button className="pk-action-btn pk-delete-btn" onClick={() => setConfirmEliminar(p)}>Eliminar</button>
+                              {!esColaborador && (
+                                <button className="pk-action-btn pk-delete-btn" onClick={() => setConfirmEliminar(p)}>Eliminar</button>
+                              )}
                             </div>
                           </td>
                         </tr>

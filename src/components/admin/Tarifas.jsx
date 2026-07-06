@@ -4,6 +4,8 @@ import { listarParqueaderos } from "../../services/parqueaderoService";
 import { useNavigate } from "react-router-dom";
 import SidebarAdmin from "./SidebarAdmin";
 import "../../styles/tarifas.css";
+import { obtenerIdsParqueaderosAsignados } from "../../routes/sesion.js";
+import { useToast } from "../../context/ToastContext";
 
 const EMPTY_FORM = {
   parqueadero: { idParqueadero: "" },
@@ -36,7 +38,21 @@ function BarChart({ data }) {
   );
 }
 
+function obtenerUsuarioSesion() {
+  try {
+    return JSON.parse(localStorage.getItem("usuario") || "{}");
+  } catch {
+    return {};
+  }
+}
+
 function Tarifas() {
+  const toast = useToast();
+  const usuarioSesion = obtenerUsuarioSesion();
+  const idRolSesion = Number(usuarioSesion?.rol?.idRol ?? usuarioSesion?.rol ?? 0);
+  const esColaborador = idRolSesion === 3;
+  const idsParqueaderosAsignados = obtenerIdsParqueaderosAsignados(usuarioSesion);
+
   const [tarifas, setTarifas] = useState([]);
   const [parqueaderos, setParqueaderos] = useState([]);
   const [cargando, setCargando] = useState(true);
@@ -56,8 +72,14 @@ function Tarifas() {
     try {
       setCargando(true);
       const [t, p] = await Promise.all([listarTarifas(), listarParqueaderos()]);
-      setTarifas(t);
-      setParqueaderos(p);
+
+      if (esColaborador) {
+        setTarifas(t.filter((tarifa) => idsParqueaderosAsignados.includes(tarifa.parqueadero?.idParqueadero)));
+        setParqueaderos(p.filter((park) => idsParqueaderosAsignados.includes(park.idParqueadero)));
+      } else {
+        setTarifas(t);
+        setParqueaderos(p);
+      }
     } catch (e) {
       console.error(e);
     } finally {
@@ -133,8 +155,8 @@ function Tarifas() {
 
   const guardar = async () => {
     const { parqueadero, tipoVehiculo, valorHora, dinamico } = modal.data;
-    if (!parqueadero?.idParqueadero) return alert("Debes seleccionar un parqueadero");
-    if (!valorHora || isNaN(valorHora)) return alert("Ingresa un valor hora válido");
+    if (!parqueadero?.idParqueadero) return toast.warning("Debes seleccionar un parqueadero");
+    if (!valorHora || isNaN(valorHora)) return toast.warning("Ingresa un valor hora válido");
     try {
       setGuardando(true);
       const payload = {
@@ -151,7 +173,7 @@ function Tarifas() {
       cerrarModal();
       await cargar();
     } catch (e) {
-      alert("Error al guardar tarifa");
+      toast.error("Error al guardar tarifa");
       console.error(e);
     } finally {
       setGuardando(false);
@@ -164,7 +186,7 @@ function Tarifas() {
       setConfirmEliminar(null);
       await cargar();
     } catch (e) {
-      alert("Error al eliminar: " + e.message);
+      toast.error("Error al eliminar: " + e.message);
     }
   };
 

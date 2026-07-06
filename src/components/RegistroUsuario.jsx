@@ -31,8 +31,15 @@ function RegistroUsuario() {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
+    // El correo se normaliza a minúsculas y sin espacios antes de enviarse,
+    // sin importar cómo lo haya escrito la persona.
+    const usuarioNormalizado = {
+      ...usuario,
+      email: usuario.email.trim().toLowerCase().replace(/\s+/g, ""),
+    };
+
     try {
-      await registrarUsuario(usuario);
+      await registrarUsuario(usuarioNormalizado);
 
       setMensaje("Usuario creado correctamente");
       setError("");
@@ -50,7 +57,7 @@ function RegistroUsuario() {
         navigate("/");
       }, 2000);
     } catch (error) {
-      setError("Error al registrar usuario");
+      setError(error.message || "Error al registrar usuario");
       setMensaje("");
       console.error(error);
     }

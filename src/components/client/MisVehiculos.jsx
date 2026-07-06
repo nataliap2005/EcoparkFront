@@ -5,6 +5,7 @@ import {
   actualizarVehiculo,
   eliminarVehiculo,
 } from "../../services/vehiculoService";
+import { useToast } from "../../context/ToastContext";
 
 const TIPOS = ["carro", "moto"];
 
@@ -68,6 +69,7 @@ const normalizarVehiculos = (data) => {
 };
 
 function MisVehiculos({ usuario }) {
+  const toast = useToast();
   const [vehiculos, setVehiculos] = useState([]);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState("");
@@ -219,7 +221,7 @@ function MisVehiculos({ usuario }) {
       await cargar();
     } catch (e) {
       console.error("Error al eliminar vehículo:", e);
-      alert("Error al eliminar: " + (e?.message || "Intenta nuevamente."));
+      toast.error("Error al eliminar: " + (e?.message || "Intenta nuevamente."));
     }
   };
 

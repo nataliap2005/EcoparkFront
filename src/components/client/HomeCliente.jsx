@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import "../../styles/homeCliente.css";
 import MisVehiculos from "./MisVehiculos";
-import { actualizarUsuario } from "../../services/usuarioService";
+import { actualizarUsuario, obtenerUsuarioPorId } from "../../services/usuarioService";
 import MisReservas from "./MisReservas";
 import BuscadorParqueadero from "./BuscadorParqueadero";
 
@@ -316,8 +316,6 @@ function VistaPerfil({ usuario, setUsuario }) {
   const guardarContrasena = async () => {
     setErrorContra("");
     if (!contrasenaActual) return setErrorContra("Ingresa tu contraseña actual.");
-    if (contrasenaActual !== (usuario?.contrasena || ""))
-      return setErrorContra("La contraseña actual no es correcta.");
     if (!nuevaContrasena || nuevaContrasena.length < 6)
       return setErrorContra("La nueva contraseña debe tener al menos 6 caracteres.");
     if (nuevaContrasena !== confirmarContrasena)
@@ -326,7 +324,18 @@ function VistaPerfil({ usuario, setUsuario }) {
     try {
       setGuardandoContra(true);
       const id = usuario?.idUsuario || usuario?.id;
-      const payload = { ...usuario, contrasena: nuevaContrasena };
+
+      // Se consulta el usuario directamente al backend (no el que está en
+      // localStorage, que puede estar desactualizado) para comparar la
+      // contraseña actual contra el valor real guardado en la base de datos.
+      const usuarioActual = await obtenerUsuarioPorId(id);
+
+      if (contrasenaActual !== (usuarioActual?.contrasena || "")) {
+        setErrorContra("La contraseña actual no es correcta.");
+        return;
+      }
+
+      const payload = { ...usuarioActual, contrasena: nuevaContrasena };
       await actualizarUsuario(id, payload);
       const updated = { ...usuario, contrasena: nuevaContrasena };
       localStorage.setItem("usuario", JSON.stringify(updated));

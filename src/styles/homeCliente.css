@@ -1588,3 +1588,135 @@ html, body {
 @media (max-width: 600px) {
   .hc-contra-row { grid-template-columns: 1fr; }
 }
+
+.mr-btn-pagar {
+  border: 1.5px solid #2e7d32;
+  background: #2e7d32;
+  color: white;
+  border-radius: 10px;
+  padding: 8px 16px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.mr-btn-pagar:hover {
+  background: #256528;
+  border-color: #256528;
+}
+
+.mr-modal-pago {
+  max-width: 520px;
+}
+
+.mr-pago-opciones {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.mr-pago-card {
+  width: 100%;
+  border: 1.5px solid #d6e8d7;
+  background: #f7fbf7;
+  border-radius: 14px;
+  padding: 16px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  text-align: left;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.mr-pago-card:hover {
+  border-color: #2e7d32;
+  background: #eef8ef;
+  transform: translateY(-1px);
+}
+
+.mr-pago-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: #e8f5e9;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+}
+
+.mr-pago-card strong {
+  display: block;
+  color: #1b3a1e;
+  font-size: 15px;
+  margin-bottom: 4px;
+}
+
+.mr-pago-card span {
+  display: block;
+  color: #6f806f;
+  font-size: 13px;
+}
+
+.mr-pago-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.mr-pago-resultado {
+  text-align: center;
+  padding: 8px 0;
+}
+
+.mr-pago-success-icon {
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background: #e8f5e9;
+  color: #2e7d32;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 30px;
+  font-weight: 800;
+  margin: 0 auto 14px;
+}
+
+.mr-pago-resultado h3 {
+  margin: 0 0 8px;
+  color: #1b3a1e;
+  font-size: 20px;
+}
+
+.mr-pago-resultado p {
+  margin: 0;
+  color: #6f806f;
+  font-size: 14px;
+}
+
+.mr-pago-resumen {
+  margin-top: 18px;
+  background: #f7f9f4;
+  border: 1.5px solid #edf3ed;
+  border-radius: 14px;
+  padding: 14px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  text-align: left;
+}
+
+.mr-pago-resumen span {
+  color: #7a8f7b;
+  font-size: 13px;
+}
+
+.mr-pago-resumen strong {
+  color: #1b3a1e;
+  font-size: 13px;
+  text-align: right;
+}

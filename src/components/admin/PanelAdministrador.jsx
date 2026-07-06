@@ -4,9 +4,11 @@ import {
   actualizarUsuario,
   eliminarUsuario,
 } from "../../services/usuarioService";
+import { listarParqueaderos } from "../../services/parqueaderoService";
 import "../../styles/panelAdmin.css";
 import { useNavigate } from "react-router-dom";
 import SidebarAdmin from "./SidebarAdmin";
+import { useToast } from "../../context/ToastContext";
 
 const ROLES = {
   1: { label: "Cliente", color: "#4caf50", bg: "#e8f5e9" },
@@ -14,7 +16,22 @@ const ROLES = {
   3: { label: "Colaborador", color: "#e65100", bg: "#fff3e0" },
 };
 
+// Compatibilidad: si el usuario viene con el formato antiguo de un solo
+// parqueadero (`parqueaderoAsignado`), lo convertimos al nuevo formato de
+// arreglo (`parqueaderosAsignados`) para que el resto del componente
+// trabaje siempre con una lista.
+function normalizarParqueaderosAsignados(usuario) {
+  if (Array.isArray(usuario?.parqueaderosAsignados)) {
+    return usuario.parqueaderosAsignados.filter(Boolean);
+  }
+  if (usuario?.parqueaderoAsignado) {
+    return [usuario.parqueaderoAsignado];
+  }
+  return [];
+}
+
 function PanelAdministrador() {
+  const toast = useToast();
   const [usuarios, setUsuarios] = useState([]);
   const [cargando, setCargando] = useState(true);
   const [busqueda, setBusqueda] = useState("");
@@ -24,6 +41,7 @@ function PanelAdministrador() {
   const [confirmEliminar, setConfirmEliminar] = useState(null);
   const [paginaActual, setPaginaActual] = useState(1);
   const [passwordRegenerado, setPasswordRegenerado] = useState(false);
+  const [parqueaderosDisponibles, setParqueaderosDisponibles] = useState([]);
 
   const usuariosPorPagina = 10;
   const navigate = useNavigate();
@@ -34,6 +52,9 @@ function PanelAdministrador() {
 
   useEffect(() => {
     cargarUsuarios();
+    listarParqueaderos()
+      .then((data) => setParqueaderosDisponibles(Array.isArray(data) ? data : []))
+      .catch((e) => console.error("Error al cargar parqueaderos:", e));
   }, []);
 
   useEffect(() => {
@@ -58,7 +79,10 @@ function PanelAdministrador() {
 
 
   const abrirModal = (usuario) => {
-    setModalUsuario({ ...usuario });
+    setModalUsuario({
+      ...usuario,
+      parqueaderosAsignados: normalizarParqueaderosAsignados(usuario),
+    });
   };
 
   const cerrarModal = () => {
@@ -69,12 +93,16 @@ function PanelAdministrador() {
     const { name, value, type, checked } = e.target;
 
     if (name === "rol") {
+      const nuevoIdRol = Number(value);
       setModalUsuario({
         ...modalUsuario,
         rol: {
-          idRol: Number(value),
+          idRol: nuevoIdRol,
           nombre: ROLES[value]?.label.toLowerCase(),
         },
+        // Si deja de ser colaborador, se limpian los parqueaderos asignados
+        parqueaderosAsignados:
+          nuevoIdRol === 3 ? modalUsuario.parqueaderosAsignados || [] : [],
       });
       return;
     }
@@ -85,17 +113,49 @@ function PanelAdministrador() {
     });
   };
 
+  // ── Manejo de la lista dinámica de parqueaderos asignados ──
+
+  // Agrega un nuevo selector vacío (el "+" del formulario)
+  const agregarParqueaderoSlot = () => {
+    const actuales = modalUsuario.parqueaderosAsignados || [];
+    setModalUsuario({
+      ...modalUsuario,
+      parqueaderosAsignados: [...actuales, { idParqueadero: "" }],
+    });
+  };
+
+  // Cambia el parqueadero elegido en un selector específico
+  const actualizarParqueaderoSlot = (index, value) => {
+    const actuales = [...(modalUsuario.parqueaderosAsignados || [])];
+    actuales[index] = value ? { idParqueadero: Number(value) } : { idParqueadero: "" };
+    setModalUsuario({ ...modalUsuario, parqueaderosAsignados: actuales });
+  };
+
+  // Quita un selector de la lista
+  const quitarParqueaderoSlot = (index) => {
+    const actuales = [...(modalUsuario.parqueaderosAsignados || [])];
+    actuales.splice(index, 1);
+    setModalUsuario({ ...modalUsuario, parqueaderosAsignados: actuales });
+  };
+
   const guardarCambios = async () => {
     try {
       setGuardando(true);
       const id = modalUsuario.idUsuario || modalUsuario.id;
-      await actualizarUsuario(id, modalUsuario);
+      // Se descartan los selectores vacíos (sin parqueadero elegido) antes de guardar
+      const payload = {
+        ...modalUsuario,
+        parqueaderosAsignados: (modalUsuario.parqueaderosAsignados || []).filter(
+          (p) => p?.idParqueadero
+        ),
+      };
+      await actualizarUsuario(id, payload);
       setUsuarios((prev) =>
-        prev.map((u) => ((u.idUsuario || u.id) === id ? modalUsuario : u))
+        prev.map((u) => ((u.idUsuario || u.id) === id ? payload : u))
       );
       cerrarModal();
     } catch (error) {
-      alert("Error al actualizar usuario");
+      toast.error(error.message || "Error al actualizar usuario");
       console.error(error);
     } finally {
       setGuardando(false);
@@ -114,9 +174,9 @@ function PanelAdministrador() {
       if (modalUsuario && (modalUsuario.idUsuario || modalUsuario.id) === id) {
         setModalUsuario(payload);
       }
-      alert(`Contraseña de ${usuario.nombre} restablecida a: Contrasena@123`);
+      toast.success(`Contraseña de ${usuario.nombre} restablecida a: Contrasena@123`, { duracion: 6000 });
     } catch (error) {
-      alert("Error al regenerar contraseña");
+      toast.error("Error al regenerar contraseña");
       console.error(error);
     }
   };
@@ -137,32 +197,40 @@ function PanelAdministrador() {
     } catch (error) {
       const msg = error?.message || "";
       if (msg.includes("404")) {
-        alert(`El usuario con ID ${id} no existe en el servidor. Actualizando lista...`);
+        toast.warning(`El usuario con ID ${id} no existe en el servidor. Actualizando lista...`);
         setConfirmEliminar(null);
         await cargarUsuarios();
       } else {
-        alert("Error al eliminar usuario: " + msg);
+        toast.error("Error al eliminar usuario: " + msg);
       }
       console.error(error);
     }
   };
 
   // Verifica si se puede eliminar a un usuario
+  // Reglas para el botón "Eliminar" sobre un administrador:
+  // 1. Nunca puedes eliminar tu propia cuenta mientras tienes la sesión
+  //    iniciada con ella (sin importar si hay otros administradores).
+  // 2. Nunca se puede eliminar al único administrador del sistema,
+  //    aunque quien esté viendo la lista sea otro administrador distinto.
   const puedeEliminar = (usuario) => {
     const idUsuario = usuario.idUsuario;
     const esElMismoUsuario = String(idUsuario) === String(idActual);
-
-    if (!esElMismoUsuario) return { permitido: true };
-
     const idRol = Number(obtenerIdRol(usuario));
+
     if (idRol === 2) {
-      const otrosAdmins = usuarios.filter((u) => {
-        return Number(obtenerIdRol(u)) === 2 && String(u.idUsuario) !== String(idActual);
-      });
-      if (otrosAdmins.length === 0) {
+      if (esElMismoUsuario) {
         return {
           permitido: false,
-          razon: "No puedes eliminarte porque eres el único administrador",
+          razon: "No puedes eliminar tu propia cuenta de administrador mientras tienes la sesión iniciada",
+        };
+      }
+
+      const totalAdmins = usuarios.filter((u) => Number(obtenerIdRol(u)) === 2).length;
+      if (totalAdmins <= 1) {
+        return {
+          permitido: false,
+          razon: "No puedes eliminar al único administrador del sistema",
         };
       }
     }
@@ -290,7 +358,7 @@ function PanelAdministrador() {
               <tbody>
                 {usuariosPaginados.map((u) => {
                   const idRol = obtenerIdRol(u);
-                  const { permitido, razon } = puedeEliminar(u);
+                  const { permitido } = puedeEliminar(u);
 
                   return (
                     <tr key={u.idUsuario || u.id}>
@@ -339,15 +407,14 @@ function PanelAdministrador() {
                           >
                             🔑 Contraseña
                           </button>
-                          <button
-                            className="pa-action-btn pa-delete-btn"
-                            onClick={() => permitido && setConfirmEliminar(u)}
-                            disabled={!permitido}
-                            title={!permitido ? razon : ""}
-                            style={!permitido ? { opacity: 0.4, cursor: "not-allowed" } : {}}
-                          >
-                            Eliminar
-                          </button>
+                          {permitido && (
+                            <button
+                              className="pa-action-btn pa-delete-btn"
+                              onClick={() => setConfirmEliminar(u)}
+                            >
+                              Eliminar
+                            </button>
+                          )}
                         </div>
                       </td>
                     </tr>
@@ -467,6 +534,67 @@ function PanelAdministrador() {
                   ))}
                 </div>
               </div>
+
+              {String(obtenerIdRol(modalUsuario)) === "3" && (
+                <div className="pa-modal-field">
+                  <label className="pa-modal-label">Parqueaderos asignados</label>
+
+                  {(modalUsuario.parqueaderosAsignados || []).map((p, index) => {
+                    const idsYaElegidos = (modalUsuario.parqueaderosAsignados || [])
+                      .map((x, i) => (i === index ? null : x?.idParqueadero))
+                      .filter((id) => id != null && id !== "");
+
+                    const opcionesSelect = parqueaderosDisponibles.filter(
+                      (opt) => !idsYaElegidos.includes(opt.idParqueadero)
+                    );
+
+                    return (
+                      <div key={index} className="pa-parqueadero-row">
+                        <select
+                          className="pa-modal-input"
+                          value={p?.idParqueadero || ""}
+                          onChange={(e) => actualizarParqueaderoSlot(index, e.target.value)}
+                        >
+                          <option value="">— Seleccionar parqueadero —</option>
+                          {opcionesSelect.map((opt) => (
+                            <option key={opt.idParqueadero} value={opt.idParqueadero}>
+                              {opt.nombre}
+                            </option>
+                          ))}
+                        </select>
+                        <button
+                          type="button"
+                          className="pa-parqueadero-remove-btn"
+                          title="Quitar este parqueadero"
+                          onClick={() => quitarParqueaderoSlot(index)}
+                        >
+                          ✕
+                        </button>
+                      </div>
+                    );
+                  })}
+
+                  <button
+                    type="button"
+                    className="pa-parqueadero-add-btn"
+                    onClick={agregarParqueaderoSlot}
+                    disabled={
+                      (modalUsuario.parqueaderosAsignados || []).some(
+                        (p) => !p?.idParqueadero
+                      ) ||
+                      (modalUsuario.parqueaderosAsignados || []).length >=
+                        parqueaderosDisponibles.length
+                    }
+                  >
+                    + Agregar otro parqueadero
+                  </button>
+
+                  <span className="pa-modal-hint">
+                    El colaborador solo verá y gestionará la información de los
+                    parqueaderos que le asignes aquí.
+                  </span>
+                </div>
+              )}
 
               <div className="pa-modal-checkbox">
                 <label>
